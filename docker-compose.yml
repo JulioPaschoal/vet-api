@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: vet-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vet
+      POSTGRES_PASSWORD: vet
+      POSTGRES_DB: vet
+    ports:
+      - '5433:5432'
+    volumes:
+      - vet-data:/var/lib/postgresql/data
+
+volumes:
+  vet-data:
