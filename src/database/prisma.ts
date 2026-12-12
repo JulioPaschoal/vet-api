@@ -1,5 +1,6 @@
-import { PrismaClient } from '@prisma/client';
+import { env } from '@/env/env';
+import { PrismaClient } from '@/generated/prisma/client';
 
 export const prisma = new PrismaClient({
-  log: process.env.NODE_ENV === 'production' ? ['query'] : [],
+  log: env.NODE_ENV === 'development' ? ['query'] : [],
 });
