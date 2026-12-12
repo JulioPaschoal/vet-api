@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Especie {
+  CACHORRO
+  GATO
+  AVE
+  OUTRO
+}
+
+enum StatusConsulta {
+  AGENDADA
+  CANCELADA
+  CONCLUIDA
+}
+
+model Tutor {
+  id        String   @id @default(uuid())
+  nome      String
+  email     String   @unique
+  telefone  String
+  pets      Pet[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("tutor")
+}
+
+model Pet {
+  id             String     @id @default(uuid())
+  nome           String
+  especie        Especie
+  raca           String?
+  dataNascimento DateTime?
+  consultas      Consulta[]
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+  tutor          Tutor      @relation(fields: [tutorId], references: [id], onDelete: Restrict)
+  tutorId        String
+
+  @@map("pet")
+}
+
+model Veterinario {
+  id            String     @id @default(uuid())
+  nome          String
+  crmv          String     @unique
+  especialidade String?
+  consultas     Consulta[]
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  @@map("veterinario")
+}
+
+model Consulta {
+  id            String         @id @default(uuid())
+  dataHora      DateTime
+  motivo        String
+  status        StatusConsulta @default(AGENDADA)
+  pet           Pet            @relation(fields: [petId], references: [id], onDelete: Restrict)
+  petId         String
+  veterinario   Veterinario    @relation(fields: [veterinarioId], references: [id])
+  veterinarioId String
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  @@map("consulta")
+}
