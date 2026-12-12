@@ -1,7 +1,7 @@
-import express from "express";
+import express from 'express';
 
-import { errorHandling } from "./middlewares/error-handling";
-import { router } from "./routes";
+import { errorHandling } from './middlewares/error-handling';
+import { router } from './routes';
 
 const app = express();
 
