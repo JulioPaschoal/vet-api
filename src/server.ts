@@ -4,5 +4,5 @@ import { env } from '@/env/env';
 const PORT = env.PORT;
 
 app.listen(PORT, () => {
-    console.log(`🚀 http://localhost:${PORT}`);
+  console.log(`🚀 http://localhost:${PORT}`);
 });
