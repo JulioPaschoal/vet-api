@@ -1,10 +1,10 @@
 import { Router } from 'express';
 
-import { tutorRoutes } from './tutor-routes';
+import { tutorRoutes } from '@/routes/tutor-routes';
 
 const router = Router();
 
-router.get('/health', (request, response) => {
+router.get('/health', (_request, response) => {
   return response.json({ status: 'ok' });
 });
 
