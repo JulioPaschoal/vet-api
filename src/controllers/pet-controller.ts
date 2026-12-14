@@ -9,7 +9,7 @@ class PetController {
     const querySchema = z.object({
       tutorId: z.uuid('Tutor inválido').optional(),
     });
-    const { tutorId } = querySchema.parse(req.query); // ← de onde vem o "?tutorId=" ?
+    const { tutorId } = querySchema.parse(req.query);
     const pets = await prisma.pet.findMany({
       where: tutorId ? { tutorId } : {},
     });
@@ -42,8 +42,8 @@ class PetController {
       data: {
         nome,
         especie,
-        raca: raca ?? null, // não veio? salva como vazio
-        dataNascimento: dataNascimento ?? null, // mesma coisa
+        raca: raca ?? null,
+        dataNascimento: dataNascimento ?? null,
         tutorId,
       },
     });

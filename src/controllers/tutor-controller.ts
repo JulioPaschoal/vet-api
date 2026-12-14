@@ -74,6 +74,7 @@ class TutorController {
     });
     return res.status(200).json(tutorAtualizado);
   }
+
   async delete(req: Request<{ id: string }>, res: Response) {
     const { id } = req.params;
     const tutor = await prisma.tutor.findUnique({

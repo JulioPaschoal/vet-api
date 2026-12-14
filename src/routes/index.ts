@@ -1,8 +1,7 @@
 import { Router } from 'express';
 
+import { petRoutes } from '@/routes/pet-routes';
 import { tutorRoutes } from '@/routes/tutor-routes';
-
-import { petRoutes } from './pet-routes';
 
 const router = Router();
 
