@@ -33,11 +33,8 @@ class TutorController {
     return res.status(201).json(tutor);
   }
 
-  async show(req: Request, res: Response) {
-    const paramsSchema = z.object({
-      id: z.uuid('ID inválido'),
-    });
-    const { id } = paramsSchema.parse(req.params);
+  async show(req: Request<{ id: string }>, res: Response) {
+    const { id } = req.params;
     const tutor = await prisma.tutor.findUnique({
       where: { id },
     });
@@ -47,11 +44,8 @@ class TutorController {
     return res.status(200).json(tutor);
   }
 
-  async update(req: Request, res: Response) {
-    const paramsSchema = z.object({
-      id: z.uuid('ID inválido'),
-    });
-    const { id } = paramsSchema.parse(req.params);
+  async update(req: Request<{ id: string }>, res: Response) {
+    const { id } = req.params;
     const tutor = await prisma.tutor.findUnique({
       where: { id },
     });
@@ -80,11 +74,8 @@ class TutorController {
     });
     return res.status(200).json(tutorAtualizado);
   }
-  async delete(req: Request, res: Response) {
-    const paramsSchema = z.object({
-      id: z.uuid('ID inválido'),
-    });
-    const { id } = paramsSchema.parse(req.params);
+  async delete(req: Request<{ id: string }>, res: Response) {
+    const { id } = req.params;
     const tutor = await prisma.tutor.findUnique({
       where: { id },
     });
