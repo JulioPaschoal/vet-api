@@ -4,6 +4,16 @@ import { z } from 'zod';
 import { prisma } from '@/database/prisma';
 import { AppError } from '@/utils/AppError';
 
+const bodySchema = z.object({
+  nome: z.string().min(2, 'Nome deve ter no mínimo 2 caracteres'),
+  especie: z.enum(['CACHORRO', 'GATO', 'AVE', 'OUTRO']),
+  raca: z.string().optional(),
+  dataNascimento: z.coerce
+    .date()
+    .refine((data) => data <= new Date(), 'Data não pode ser no futuro')
+    .optional(),
+  tutorId: z.uuid('Tutor inválido'),
+});
 class PetController {
   async index(req: Request, res: Response) {
     const querySchema = z.object({
@@ -17,16 +27,6 @@ class PetController {
   }
 
   async create(req: Request, res: Response) {
-    const bodySchema = z.object({
-      nome: z.string().min(2, 'Nome deve ter no mínimo 2 caracteres'),
-      especie: z.enum(['CACHORRO', 'GATO', 'AVE', 'OUTRO']),
-      raca: z.string().optional(),
-      dataNascimento: z.coerce
-        .date()
-        .max(new Date(), 'Data não pode ser no futuro')
-        .optional(),
-      tutorId: z.uuid('Tutor inválido'),
-    });
     const { nome, especie, raca, dataNascimento, tutorId } = bodySchema.parse(
       req.body ?? {},
     );
@@ -64,16 +64,6 @@ class PetController {
 
   async update(req: Request<{ id: string }>, res: Response) {
     const { id } = req.params;
-    const bodySchema = z.object({
-      nome: z.string().min(2, 'Nome deve ter no mínimo 2 caracteres'),
-      especie: z.enum(['CACHORRO', 'GATO', 'AVE', 'OUTRO']),
-      raca: z.string().optional(),
-      dataNascimento: z.coerce
-        .date()
-        .max(new Date(), 'Data não pode ser no futuro')
-        .optional(),
-      tutorId: z.uuid('Tutor inválido'),
-    });
     const { nome, especie, raca, dataNascimento, tutorId } = bodySchema.parse(
       req.body ?? {},
     );
