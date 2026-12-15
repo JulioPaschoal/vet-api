@@ -3,6 +3,8 @@ import { Router } from 'express';
 import { petRoutes } from '@/routes/pet-routes';
 import { tutorRoutes } from '@/routes/tutor-routes';
 
+import { vetRoutes } from './vet-routes';
+
 const router = Router();
 
 router.get('/health', (_request, response) => {
@@ -11,5 +13,6 @@ router.get('/health', (_request, response) => {
 
 router.use('/tutores', tutorRoutes);
 router.use('/pets', petRoutes);
+router.use('/vets', vetRoutes);
 
 export { router };
