@@ -5,7 +5,7 @@ import { prisma } from '@/database/prisma';
 import { AppError } from '@/utils/AppError';
 
 const bodySchema = z.object({
-  nome: z.string().min(3, 'Nome deve ter no minimo 3 caracteres'),
+  nome: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres'),
   crmv: z.string().regex(/^[A-Z]{2}-\d{3,6}$/, 'CRMV inválido'),
   especialidade: z.string().optional(),
 });
@@ -40,7 +40,7 @@ class VeterinarioController {
       where: { id },
     });
     if (!vet) {
-      throw new AppError('Veterinario não encontrado', 404);
+      throw new AppError('Veterinário não encontrado', 404);
     }
     return res.status(200).json(vet);
   }
@@ -51,12 +51,12 @@ class VeterinarioController {
       where: { id },
     });
     if (!vet) {
-      throw new AppError('Veterinario não encontrado', 404);
+      throw new AppError('Veterinário não encontrado', 404);
     }
     const { nome, crmv, especialidade } = bodySchema.parse(req.body ?? {});
     const existCrmv = await prisma.veterinario.findUnique({ where: { crmv } });
     if (existCrmv && existCrmv.id !== id) {
-      throw new AppError('E-mail já cadastrado', 409);
+      throw new AppError('CRMV já cadastrado', 409);
     }
     const vetAtualizado = await prisma.veterinario.update({
       where: {
@@ -77,7 +77,7 @@ class VeterinarioController {
       where: { id },
     });
     if (!vet) {
-      throw new AppError('Tutor não encontrado', 404);
+      throw new AppError('Veterinário não encontrado', 404);
     }
     const totalConsultas = await prisma.consulta.count({
       where: { veterinarioId: id },
