@@ -12,6 +12,6 @@ router.get('/health', (_request, response) => {
 
 router.use('/tutores', tutorRoutes);
 router.use('/pets', petRoutes);
-router.use('/vets', vetRoutes);
+router.use('/veterinarios', vetRoutes);
 
 export { router };

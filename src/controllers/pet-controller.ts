@@ -14,6 +14,7 @@ const bodySchema = z.object({
     .optional(),
   tutorId: z.uuid('Tutor inválido'),
 });
+
 class PetController {
   async index(req: Request, res: Response) {
     const querySchema = z.object({
