@@ -1,0 +1,55 @@
+import { Request, Response } from 'express';
+import { z } from 'zod';
+
+import { prisma } from '@/database/prisma';
+import { AppError } from '@/utils/AppError';
+
+const bodySchema = z.object({
+  dataHora: z.coerce
+    .date()
+    .refine((data) => data > new Date(), 'Consulta deve ser no futuro'),
+  motivo: z.string().min(3, 'Motivo deve ter no mínimo 3 caracteres'),
+  petId: z.uuid('Pet inválido'),
+  veterinarioId: z.uuid('Veterinário inválido'),
+});
+
+class ConsultaController {
+  async index(_req: Request, res: Response) {
+    const consultas = await prisma.consulta.findMany({
+      include: { pet: true, veterinario: true },
+      orderBy: { dataHora: 'asc' },
+    });
+    return res.json(consultas);
+  }
+
+  async create(req: Request, res: Response) {
+    const { dataHora, motivo, petId, veterinarioId } = bodySchema.parse(
+      req.body ?? {},
+    );
+
+    const pet = await prisma.pet.findUnique({
+      where: { id: petId },
+    });
+    if (!pet) {
+      throw new AppError('Pet não encontrado', 404);
+    }
+
+    const vetExist = await prisma.veterinario.findUnique({
+      where: { id: veterinarioId },
+    });
+    if (!vetExist) {
+      throw new AppError('Veterinário não encontrado', 404);
+    }
+    const consulta = await prisma.consulta.create({
+      data: {
+        dataHora,
+        motivo,
+        petId,
+        veterinarioId,
+      },
+    });
+    return res.status(201).json(consulta);
+  }
+}
+
+export { ConsultaController };
