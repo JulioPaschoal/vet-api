@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { prisma } from '@/database/prisma';
 import { AppError } from '@/utils/AppError';
+import { dentroDoHorario } from '@/utils/horario-atendimento';
 
 const bodySchema = z.object({
   dataHora: z.coerce
@@ -26,7 +27,9 @@ class ConsultaController {
     const { dataHora, motivo, petId, veterinarioId } = bodySchema.parse(
       req.body ?? {},
     );
-
+    if (!dentroDoHorario(dataHora)) {
+      throw new AppError('Atendimento de segunda a sexta, das 8h às 18h', 400);
+    }
     const pet = await prisma.pet.findUnique({
       where: { id: petId },
     });
