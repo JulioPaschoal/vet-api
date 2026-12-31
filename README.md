@@ -60,6 +60,7 @@ O banco usa a porta `5433` da máquina, para não conflitar com um PostgreSQL j�
 | Consultas    | `GET /consultas`    | -                       | `POST /consultas`    | -                       | -                          |
 
 A lista de pets aceita filtro por tutor: `GET /pets?tutorId=<id>`.
+As consultas mudam de status por rotas próprias: `PATCH /consultas/:id/cancelar` e `PATCH /consultas/:id/concluir`.
 
 ### Exemplos
 
@@ -118,6 +119,7 @@ Espécies aceitas: `CACHORRO`, `GATO`, `AVE` e `OUTRO`.
 - Um veterinário não pode ter duas consultas no mesmo horário.
 - Cada pet pode ter no máximo 2 consultas futuras.
 - Uma consulta só pode ser cancelada com 24 horas ou mais de antecedência.
+- Uma consulta só pode ser concluída depois do horário marcado.
 - Um tutor com pets não pode ser removido.
 - Pets e veterinários com consultas não podem ser removidos, para preservar o histórico.
 
@@ -175,7 +177,7 @@ src/
 - [x] Horário de atendimento: segunda a sexta, das 8h às 18h
 - [x] Bloqueio de conflito de horário do veterinário
 - [x] Limite de 2 consultas futuras por pet
-- [ ] Cancelar e concluir consultas
+- [x] Cancelar e concluir consultas
 - [ ] Paginação e filtros
 - [ ] Testes automatizados
 
