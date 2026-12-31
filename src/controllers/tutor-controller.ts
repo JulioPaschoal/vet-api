@@ -3,11 +3,19 @@ import { z } from 'zod';
 
 import { prisma } from '@/database/prisma';
 import { AppError } from '@/utils/AppError';
+import { paginationSchema } from '@/utils/pagination';
 
 class TutorController {
-  async index(_req: Request, res: Response) {
-    const tutores = await prisma.tutor.findMany();
-    return res.json(tutores);
+  async index(req: Request, res: Response) {
+    const { page, perPage } = paginationSchema.parse(req.query);
+
+    const tutores = await prisma.tutor.findMany({
+      skip: (page - 1) * perPage,
+      take: perPage,
+      orderBy: [{ nome: 'asc' }, { id: 'asc' }],
+    });
+    const total = await prisma.tutor.count();
+    return res.json({ data: tutores, page, perPage, total });
   }
 
   async create(req: Request, res: Response) {
