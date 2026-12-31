@@ -12,9 +12,13 @@ function dentroDoHorario(data: Date) {
       hourCycle: 'h23',
     }),
   );
+  const minuto = Number(
+    data.toLocaleString('en-US', { timeZone, minute: 'numeric' }),
+  );
+  const minutosDoDia = hora * 60 + minuto;
+  const horaValida = minutosDoDia >= 8 * 60 && minutosDoDia <= 17 * 60 + 30;
   // verdadeiro se NÃO for sábado E NÃO for domingo
   const diaUtil = dia !== 'Sat' && dia !== 'Sun';
-  const horaValida = hora >= 8 && hora < 18;
 
   return diaUtil && horaValida;
 }
