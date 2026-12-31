@@ -22,8 +22,15 @@ export function errorHandling(
     });
   }
 
+  if (error instanceof SyntaxError && 'body' in error) {
+    return res.status(400).json({
+      message: 'JSON inválido',
+    });
+  }
+
+  console.error(error);
+
   return res.status(500).json({
-    message:
-      error instanceof Error ? error.message : 'Erro do Servidor Interno',
+    message: 'Erro interno do servidor',
   });
 }
