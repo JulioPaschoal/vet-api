@@ -58,6 +58,16 @@ class ConsultaController {
     if (conflito) {
       throw new AppError('Veterinário já possui consulta neste horário', 409);
     }
+    const consultasFuturas = await prisma.consulta.count({
+      where: {
+        petId, // só deste pet
+        status: 'AGENDADA', // cancelada não conta
+        dataHora: { gt: new Date() }, // de agora em diante
+      },
+    });
+    if (consultasFuturas >= 2) {
+      throw new AppError('Pet já possui 2 consultas futuras', 409);
+    }
     const consulta = await prisma.consulta.create({
       data: {
         dataHora,
