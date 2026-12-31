@@ -27,9 +27,11 @@ class ConsultaController {
     const { dataHora, motivo, petId, veterinarioId } = bodySchema.parse(
       req.body ?? {},
     );
+
     if (!dentroDoHorario(dataHora)) {
       throw new AppError('Atendimento de segunda a sexta, das 8h às 18h', 400);
     }
+
     const pet = await prisma.pet.findUnique({
       where: { id: petId },
     });
@@ -42,6 +44,19 @@ class ConsultaController {
     });
     if (!vetExist) {
       throw new AppError('Veterinário não encontrado', 404);
+    }
+    const trintaMinutos = 30 * 60 * 1000;
+    const inicio = new Date(dataHora.getTime() - trintaMinutos);
+    const fim = new Date(dataHora.getTime() + trintaMinutos);
+    const conflito = await prisma.consulta.findFirst({
+      where: {
+        veterinarioId,
+        status: 'AGENDADA',
+        dataHora: { gt: inicio, lt: fim },
+      },
+    });
+    if (conflito) {
+      throw new AppError('Veterinário já possui consulta neste horário', 409);
     }
     const consulta = await prisma.consulta.create({
       data: {

@@ -168,8 +168,8 @@ src/
 - [x] CRUD de pets
 - [x] CRUD de veterinários
 - [x] Agendar e listar consultas
-- [ ] Horário de atendimento: segunda a sexta, das 8h às 18h
-- [ ] Bloqueio de conflito de horário do veterinário
+- [x] Horário de atendimento: segunda a sexta, das 8h às 18h
+- [x] Bloqueio de conflito de horário do veterinário
 - [ ] Limite de 2 consultas futuras por pet
 - [ ] Cancelar e concluir consultas
 - [ ] Paginação e filtros
