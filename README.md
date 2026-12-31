@@ -114,6 +114,10 @@ Espécies aceitas: `CACHORRO`, `GATO`, `AVE` e `OUTRO`.
 - Um pet só pode ser cadastrado para um tutor existente.
 - A data de nascimento do pet não pode estar no futuro.
 - Uma consulta exige pet e veterinário existentes e não pode ser marcada no passado.
+- Cada consulta dura 30 minutos, de segunda a sexta, das 8h às 18h (a última começa às 17h30).
+- Um veterinário não pode ter duas consultas no mesmo horário.
+- Cada pet pode ter no máximo 2 consultas futuras.
+- Uma consulta só pode ser cancelada com 24 horas ou mais de antecedência.
 - Um tutor com pets não pode ser removido.
 - Pets e veterinários com consultas não podem ser removidos, para preservar o histórico.
 

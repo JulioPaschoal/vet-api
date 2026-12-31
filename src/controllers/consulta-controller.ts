@@ -78,6 +78,32 @@ class ConsultaController {
     });
     return res.status(201).json(consulta);
   }
+
+  async cancelar(req: Request<{ id: string }>, res: Response) {
+    const { id } = req.params;
+
+    const consulta = await prisma.consulta.findUnique({
+      where: { id },
+    });
+    if (!consulta) {
+      throw new AppError('Consulta não encontrada', 404);
+    }
+
+    const umDia = 24 * 60 * 60 * 1000;
+
+    if (consulta.status !== 'AGENDADA') {
+      throw new AppError('Só é possível cancelar consultas agendadas', 409);
+    }
+    if (consulta.dataHora.getTime() - Date.now() < umDia) {
+      throw new AppError('Cancelamento exige 24 horas de antecedência', 409);
+    }
+
+    const consultaCancelada = await prisma.consulta.update({
+      where: { id },
+      data: { status: 'CANCELADA' },
+    });
+    return res.json(consultaCancelada);
+  }
 }
 
 export { ConsultaController };
