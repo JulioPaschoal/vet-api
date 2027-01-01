@@ -59,14 +59,44 @@ O banco usa a porta `5433` da máquina, para não conflitar com um PostgreSQL j�
 | Veterinários | `GET /veterinarios` | `GET /veterinarios/:id` | `POST /veterinarios` | `PUT /veterinarios/:id` | `DELETE /veterinarios/:id` |
 | Consultas    | `GET /consultas`    | -                       | `POST /consultas`    | -                       | -                          |
 
-As listas são paginadas: `GET /tutores?page=1&perPage=10` (no máximo 50 por página). A resposta traz `data`, `page`, `perPage` e `total`.
-A lista de pets aceita filtro por tutor: `GET /pets?tutorId=<id>`.
-A lista de consultas aceita filtros, que podem ser combinados: `GET /consultas?status=AGENDADA&veterinarioId=<id>&petId=<id>`.
-As consultas mudam de status por rotas próprias: `PATCH /consultas/:id/cancelar` e `PATCH /consultas/:id/concluir`.
+As consultas mudam de status por rotas próprias, sem body:
+
+| Rota                            | O que faz                      |
+| ------------------------------- | ------------------------------ |
+| `PATCH /consultas/:id/cancelar` | Muda o status para `CANCELADA` |
+| `PATCH /consultas/:id/concluir` | Muda o status para `CONCLUIDA` |
+
+### Paginação
+
+Todas as listas são paginadas pelos parâmetros `page` (padrão 1) e `perPage` (padrão 10, no máximo 50).
+
+`GET /tutores?page=1&perPage=10`
+
+```json
+{
+  "data": [],
+  "page": 1,
+  "perPage": 10,
+  "total": 0
+}
+```
+
+O campo `data` traz os registros da página, e `total`, a quantidade de registros encontrados.
+
+### Filtros
+
+Os filtros são opcionais e podem ser combinados entre si e com a paginação.
+
+| Lista     | Filtros                            | Exemplo                                     |
+| --------- | ---------------------------------- | ------------------------------------------- |
+| Pets      | `tutorId`                          | `GET /pets?tutorId=<id>`                    |
+| Consultas | `status`, `veterinarioId`, `petId` | `GET /consultas?status=AGENDADA&petId=<id>` |
+
+Status aceitos: `AGENDADA`, `CANCELADA` e `CONCLUIDA`.
 
 ### Exemplos
 
-`POST /tutores`
+`POST /tutores` (telefone só com números, com DDD)
 
 ```json
 {
@@ -90,7 +120,7 @@ As consultas mudam de status por rotas próprias: `PATCH /consultas/:id/cancelar
 
 Espécies aceitas: `CACHORRO`, `GATO`, `AVE` e `OUTRO`.
 
-`POST /veterinarios` (`especialidade` é opcional)
+`POST /veterinarios` (CRMV no formato `UF-número`; `especialidade` é opcional)
 
 ```json
 {
@@ -120,6 +150,7 @@ Espécies aceitas: `CACHORRO`, `GATO`, `AVE` e `OUTRO`.
 - Cada consulta dura 30 minutos, de segunda a sexta, das 8h às 18h (a última começa às 17h30).
 - Um veterinário não pode ter duas consultas no mesmo horário.
 - Cada pet pode ter no máximo 2 consultas futuras.
+- Só consultas agendadas podem ser canceladas ou concluídas.
 - Uma consulta só pode ser cancelada com 24 horas ou mais de antecedência.
 - Uma consulta só pode ser concluída depois do horário marcado.
 - Um tutor com pets não pode ser removido.
@@ -127,11 +158,12 @@ Espécies aceitas: `CACHORRO`, `GATO`, `AVE` e `OUTRO`.
 
 ## ⚠️ Erros
 
-| Status | Quando acontece                                  |
-| ------ | ------------------------------------------------ |
-| `400`  | Dados ou id inválidos                            |
-| `404`  | Registro não encontrado                          |
-| `409`  | Conflito: dado repetido ou registro com vínculos |
+| Status | Quando acontece                                                                  |
+| ------ | -------------------------------------------------------------------------------- |
+| `400`  | Dados, id ou JSON inválidos, ou consulta fora do horário de atendimento          |
+| `404`  | Registro não encontrado                                                          |
+| `409`  | Conflito: dado repetido, registro com vínculos ou regra de consulta não atendida |
+| `500`  | Erro interno do servidor                                                         |
 
 Exemplo de resposta:
 
@@ -153,7 +185,7 @@ src/
 ├── env/         # validação das variáveis de ambiente
 ├── middlewares/ # validação de id e tratamento de erros
 ├── routes/      # definição das rotas
-├── utils/       # classe de erro da aplicação
+├── utils/       # classe de erro, horário de atendimento e paginação
 ├── app.ts       # configuração do Express
 └── server.ts    # inicialização do servidor
 ```
