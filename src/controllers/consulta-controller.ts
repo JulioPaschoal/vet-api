@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma } from '@/database/prisma';
 import { AppError } from '@/utils/AppError';
 import { dentroDoHorario } from '@/utils/horario-atendimento';
+import { paginationSchema } from '@/utils/pagination';
 
 const bodySchema = z.object({
   dataHora: z.coerce
@@ -15,12 +16,18 @@ const bodySchema = z.object({
 });
 
 class ConsultaController {
-  async index(_req: Request, res: Response) {
+  async index(req: Request, res: Response) {
+    const { page, perPage } = paginationSchema.parse(req.query);
+
     const consultas = await prisma.consulta.findMany({
       include: { pet: true, veterinario: true },
-      orderBy: { dataHora: 'asc' },
+      skip: (page - 1) * perPage,
+      take: perPage,
+      orderBy: [{ dataHora: 'asc' }, { id: 'asc' }],
     });
-    return res.json(consultas);
+    const total = await prisma.consulta.count();
+
+    return res.json({ data: consultas, page, perPage, total });
   }
 
   async create(req: Request, res: Response) {

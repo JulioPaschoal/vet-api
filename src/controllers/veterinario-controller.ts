@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { prisma } from '@/database/prisma';
 import { AppError } from '@/utils/AppError';
+import { paginationSchema } from '@/utils/pagination';
 
 const bodySchema = z.object({
   nome: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres'),
@@ -11,9 +12,16 @@ const bodySchema = z.object({
 });
 
 class VeterinarioController {
-  async index(_req: Request, res: Response) {
-    const vet = await prisma.veterinario.findMany();
-    return res.json(vet);
+  async index(req: Request, res: Response) {
+    const { page, perPage } = paginationSchema.parse(req.query);
+
+    const veterinarios = await prisma.veterinario.findMany({
+      skip: (page - 1) * perPage,
+      take: perPage,
+      orderBy: [{ nome: 'asc' }, { id: 'asc' }],
+    });
+    const total = await prisma.veterinario.count();
+    return res.json({ data: veterinarios, page, perPage, total });
   }
 
   async create(req: Request, res: Response) {

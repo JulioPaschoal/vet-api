@@ -59,6 +59,7 @@ O banco usa a porta `5433` da máquina, para não conflitar com um PostgreSQL j�
 | Veterinários | `GET /veterinarios` | `GET /veterinarios/:id` | `POST /veterinarios` | `PUT /veterinarios/:id` | `DELETE /veterinarios/:id` |
 | Consultas    | `GET /consultas`    | -                       | `POST /consultas`    | -                       | -                          |
 
+As listas são paginadas: `GET /tutores?page=1&perPage=10` (no máximo 50 por página). A resposta traz `data`, `page`, `perPage` e `total`.
 A lista de pets aceita filtro por tutor: `GET /pets?tutorId=<id>`.
 As consultas mudam de status por rotas próprias: `PATCH /consultas/:id/cancelar` e `PATCH /consultas/:id/concluir`.
 

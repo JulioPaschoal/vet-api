@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { prisma } from '@/database/prisma';
 import { AppError } from '@/utils/AppError';
+import { paginationSchema } from '@/utils/pagination';
 
 const bodySchema = z.object({
   nome: z.string().min(2, 'Nome deve ter no mínimo 2 caracteres'),
@@ -21,10 +22,19 @@ class PetController {
       tutorId: z.uuid('Tutor inválido').optional(),
     });
     const { tutorId } = querySchema.parse(req.query);
+    const { page, perPage } = paginationSchema.parse(req.query);
+
+    const where = tutorId ? { tutorId } : {};
+
     const pets = await prisma.pet.findMany({
-      where: tutorId ? { tutorId } : {},
+      where,
+      skip: (page - 1) * perPage,
+      take: perPage,
+      orderBy: [{ nome: 'asc' }, { id: 'asc' }],
     });
-    return res.json(pets);
+    const total = await prisma.pet.count({ where });
+
+    return res.json({ data: pets, page, perPage, total });
   }
 
   async create(req: Request, res: Response) {
