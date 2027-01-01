@@ -61,6 +61,7 @@ O banco usa a porta `5433` da máquina, para não conflitar com um PostgreSQL j�
 
 As listas são paginadas: `GET /tutores?page=1&perPage=10` (no máximo 50 por página). A resposta traz `data`, `page`, `perPage` e `total`.
 A lista de pets aceita filtro por tutor: `GET /pets?tutorId=<id>`.
+A lista de consultas aceita filtros, que podem ser combinados: `GET /consultas?status=AGENDADA&veterinarioId=<id>&petId=<id>`.
 As consultas mudam de status por rotas próprias: `PATCH /consultas/:id/cancelar` e `PATCH /consultas/:id/concluir`.
 
 ### Exemplos
@@ -179,7 +180,7 @@ src/
 - [x] Bloqueio de conflito de horário do veterinário
 - [x] Limite de 2 consultas futuras por pet
 - [x] Cancelar e concluir consultas
-- [ ] Paginação e filtros
+- [x] Paginação e filtros
 - [ ] Testes automatizados
 
 ## 👤 Autor

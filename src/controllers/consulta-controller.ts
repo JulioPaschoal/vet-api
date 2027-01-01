@@ -15,17 +15,31 @@ const bodySchema = z.object({
   veterinarioId: z.uuid('Veterinário inválido'),
 });
 
+const filtrosSchema = z.object({
+  status: z.enum(['AGENDADA', 'CANCELADA', 'CONCLUIDA']).optional(),
+  veterinarioId: z.uuid('Veterinário inválido').optional(),
+  petId: z.uuid('Pet inválido').optional(),
+});
+
 class ConsultaController {
   async index(req: Request, res: Response) {
     const { page, perPage } = paginationSchema.parse(req.query);
+    const { status, veterinarioId, petId } = filtrosSchema.parse(req.query);
+
+    const where = {
+      ...(status && { status }),
+      ...(veterinarioId && { veterinarioId }),
+      ...(petId && { petId }),
+    };
 
     const consultas = await prisma.consulta.findMany({
+      where,
       include: { pet: true, veterinario: true },
       skip: (page - 1) * perPage,
       take: perPage,
       orderBy: [{ dataHora: 'asc' }, { id: 'asc' }],
     });
-    const total = await prisma.consulta.count();
+    const total = await prisma.consulta.count({ where });
 
     return res.json({ data: consultas, page, perPage, total });
   }
