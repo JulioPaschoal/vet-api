@@ -9,5 +9,7 @@ export default defineConfig({
   test: {
     // os testes são os arquivos terminados em .spec.ts
     include: ['src/**/*.spec.ts'],
+    // um arquivo por vez, porque todos usam o mesmo banco
+    fileParallelism: false,
   },
 });
