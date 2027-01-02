@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
-
+// carrega o endereço do banco de testes
+process.loadEnvFile('.env.test');
 export default defineConfig({
   resolve: {
     // ensina ao Vitest que '@' é a pasta src
